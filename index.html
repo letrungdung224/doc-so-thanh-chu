@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Đọc số thành chữ tiếng Việt & tiếng Anh — Number to Words | EnterFun</title>
+<meta name="description" content="Chuyển số thành chữ tiếng Việt và tiếng Anh, đúng chuẩn viết hóa đơn, hợp đồng, séc. Hỗ trợ tới hàng triệu tỷ. Vietnamese and English number-to-words converter, up to quadrillions.">
+<style>
+:root{--bg:#f4f0fb;--card:#fff;--ink:#221a3d;--muted:#665f85;--line:#e2dcf2;--accent:#6d28d9;--accent2:#db2777;--err:#c0392b;--radius:16px;--shadow:0 10px 30px rgba(60,30,120,.10)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:linear-gradient(160deg,#efe9fd,#fdf0f6 60%,#f4f0fb);color:var(--ink);min-height:100vh;padding:20px 14px 40px}
+.wrap{max-width:900px;margin:0 auto}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin:10px 0 22px}
+h1{font-size:clamp(26px,4.5vw,38px);line-height:1.15;letter-spacing:-.5px}
+h1 .grad{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--muted);margin-top:8px;font-size:15px;line-height:1.55;max-width:620px}
+.lang{display:flex;background:#fff;border:1px solid var(--line);border-radius:999px;padding:3px;flex-shrink:0;box-shadow:var(--shadow)}
+.lang button{border:0;background:transparent;padding:7px 16px;border-radius:999px;font-weight:700;font-size:14px;cursor:pointer;color:var(--muted)}
+.lang button.on{background:var(--accent);color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:24px;margin-bottom:20px}
+label{display:block;font-size:13px;font-weight:700;margin-bottom:7px}
+input[type=text]{width:100%;padding:14px 16px;border:1.5px solid var(--line);border-radius:12px;font-size:20px;font-weight:600;font-family:inherit;background:#fcfbff;color:var(--ink);letter-spacing:.3px}
+input[type=text]:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(109,40,217,.15)}
+.formatted{margin-top:9px;color:var(--muted);font-size:14px;min-height:20px}
+.formatted b{color:var(--accent);font-size:16px}
+.err{display:none;color:var(--err);font-size:14px;margin-top:9px;line-height:1.5}
+.err.show{display:block}
+.opts{display:flex;flex-wrap:wrap;gap:18px;margin-top:18px}
+.opt{display:flex;align-items:center;gap:8px;font-size:14.5px;font-weight:600;cursor:pointer}
+.opt input{width:18px;height:18px;accent-color:var(--accent);cursor:pointer}
+.examples{margin-top:18px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.examples span{font-size:13px;color:var(--muted);font-weight:600}
+.chip{border:1.5px solid var(--line);background:#f7f4ff;color:var(--accent);border-radius:999px;padding:6px 13px;font-size:13.5px;font-weight:600;cursor:pointer;font-family:inherit}
+.chip:hover{border-color:var(--accent)}
+.result{border:1.5px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px;background:#fcfbff}
+.result:last-child{margin-bottom:0}
+.result-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:9px}
+.result-head .tag{font-size:12px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--accent)}
+.result-text{font-size:19px;line-height:1.6;font-weight:600;word-break:break-word}
+.result-text.empty{color:var(--muted);font-weight:400;font-size:15px}
+.btn{display:inline-flex;align-items:center;gap:7px;border:0;border-radius:10px;padding:9px 16px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;background:#efe9fd;color:var(--accent);border:1.5px solid var(--line);flex-shrink:0}
+.btn:hover{border-color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.privacy{background:#eafaf2;border:1px solid #bfe8d4;color:#14532d;border-radius:12px;padding:13px 16px;font-size:13.5px;line-height:1.6}
+footer{margin-top:26px;text-align:center;color:var(--muted);font-size:13.5px;line-height:1.8}
+footer a{color:var(--accent);font-weight:600;text-decoration:none}
+footer a:hover{text-decoration:underline}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(80px);background:#221a3d;color:#fff;padding:12px 22px;border-radius:999px;font-size:14px;font-weight:600;transition:transform .25s;z-index:50;box-shadow:0 12px 30px rgba(0,0,0,.25);max-width:92vw;text-align:center}
+.toast.show{transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <h1><span class="grad" data-vi="Đọc số thành chữ" data-en="Number to words">Đọc số thành chữ</span></h1>
+    <p class="sub" data-vi="Chuyển số thành chữ tiếng Việt và tiếng Anh đúng chuẩn viết hóa đơn, hợp đồng, phiếu thu — hỗ trợ tới hàng triệu tỷ, có chế độ tiền tệ."
+       data-en="Convert numbers to Vietnamese and English words, ready for invoices, contracts and cheques — up to quadrillions, with a money mode."></p>
+  </div>
+  <div class="lang" role="group" aria-label="Language">
+    <button id="btnVi" class="on" onclick="setLang('vi')">VI</button>
+    <button id="btnEn" onclick="setLang('en')">EN</button>
+  </div>
+</header>
+
+<section class="card">
+  <label for="num" data-vi="Nhập số cần đọc" data-en="Enter a number">Nhập số cần đọc</label>
+  <input type="text" id="num" inputmode="decimal" autocomplete="off" value="1234567"
+         data-vi-ph="Ví dụ: 1500000 hoặc 1.500.000" data-en-ph="e.g. 1500000 or 1,500,000" placeholder="Ví dụ: 1500000 hoặc 1.500.000">
+  <p class="formatted" id="formatted"></p>
+  <p class="err" id="errBox" role="alert"></p>
+  <div class="opts">
+    <label class="opt"><input type="checkbox" id="money" onchange="render()">
+      <span data-vi="Chế độ tiền tệ (thêm “đồng” / “dollars”)" data-en="Money mode (add “đồng” / “dollars”)">Chế độ tiền tệ (thêm “đồng” / “dollars”)</span></label>
+    <label class="opt"><input type="checkbox" id="capitalize" checked onchange="render()">
+      <span data-vi="Viết hoa chữ đầu" data-en="Capitalize first letter">Viết hoa chữ đầu</span></label>
+  </div>
+  <div class="examples">
+    <span data-vi="Thử nhanh:" data-en="Try:">Thử nhanh:</span>
+    <button class="chip" onclick="tryNum('150000')">150.000</button>
+    <button class="chip" onclick="tryNum('1005000')">1.005.000</button>
+    <button class="chip" onclick="tryNum('25000000000')">25 tỷ</button>
+    <button class="chip" onclick="tryNum('1000000000000000')">1 triệu tỷ</button>
+    <button class="chip" onclick="tryNum('99.5')">99,5</button>
+  </div>
+</section>
+
+<section class="card">
+  <div class="result">
+    <div class="result-head">
+      <span class="tag">🇻🇳 Tiếng Việt</span>
+      <button class="btn" id="copyVi" onclick="copyResult('vi')"><span data-vi="Sao chép" data-en="Copy">Sao chép</span></button>
+    </div>
+    <p class="result-text" id="resultVi"></p>
+  </div>
+  <div class="result">
+    <div class="result-head">
+      <span class="tag">🇬🇧 English</span>
+      <button class="btn" id="copyEn" onclick="copyResult('en')"><span data-vi="Sao chép" data-en="Copy">Sao chép</span></button>
+    </div>
+    <p class="result-text" id="resultEn"></p>
+  </div>
+</section>
+
+<div class="privacy" data-vi="🔒 Riêng tư tuyệt đối: mọi tính toán chạy ngay trên trình duyệt của bạn, không gửi dữ liệu đi đâu."
+     data-en="🔒 Fully private: everything is computed right in your browser, nothing is sent anywhere."></div>
+
+<footer>
+  <span data-vi="Một công cụ nhỏ của" data-en="A small tool by"></span>
+  <a href="https://www.enterfun.app/tools/doc-so-thanh-chu" target="_blank" rel="noopener">EnterFun</a>
+  · <span data-vi="Tác giả" data-en="Author"></span>: Lê Trung Dũng · MIT License
+</footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* Number-to-words: Vietnamese + English. Integer part via BigInt-safe
+   string grouping, so values up to 10^18-1 (and beyond to tỷ tỷ) stay exact. */
+var VI_ONES=["không","một","hai","ba","bốn","năm","sáu","bảy","tám","chín"];
+var VI_SCALES=["","nghìn","triệu","tỷ","nghìn tỷ","triệu tỷ","tỷ tỷ"];
+var EN_ONES=["zero","one","two","three","four","five","six","seven","eight","nine",
+  "ten","eleven","twelve","thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen"];
+var EN_TENS=["","","twenty","thirty","forty","fifty","sixty","seventy","eighty","ninety"];
+var EN_SCALES=["","thousand","million","billion","trillion","quadrillion","quintillion"];
+
+function readViGroup(g,isLeading){
+  /* g: 0..999, returns words or "" */
+  var h=Math.floor(g/100),t=Math.floor(g%100/10),u=g%10,parts=[];
+  if(h>0)parts.push(VI_ONES[h]+" trăm");
+  else if(!isLeading&&g>0)parts.push("không trăm");
+  if(t===0){
+    if(u>0){
+      if(h>0||!isLeading)parts.push("lẻ "+VI_ONES[u]);
+      else parts.push(VI_ONES[u]);
+    }
+  }else if(t===1){
+    var s="mười";
+    if(u===5)s+=" lăm"; else if(u>0)s+=" "+VI_ONES[u];
+    parts.push(s);
+  }else{
+    var s2=VI_ONES[t]+" mươi";
+    if(u===1)s2+=" mốt";
+    else if(u===4)s2+=" tư";
+    else if(u===5)s2+=" lăm";
+    else if(u>0)s2+=" "+VI_ONES[u];
+    parts.push(s2);
+  }
+  return parts.join(" ");
+}
+function intToVi(digits){
+  digits=digits.replace(/^0+(?=\d)/,"");
+  if(digits==="0")return "không";
+  var groups=[];
+  while(digits.length>0){groups.unshift(digits.slice(-3));digits=digits.slice(0,-3);}
+  if(groups.length>VI_SCALES.length)throw new Error("too-big");
+  var parts=[],seen=false;
+  for(var i=0;i<groups.length;i++){
+    var g=parseInt(groups[i],10);
+    if(g===0)continue;
+    var scale=VI_SCALES[groups.length-1-i];
+    var words=readViGroup(g,!seen);
+    parts.push(scale?words+" "+scale:words);
+    seen=true;
+  }
+  return parts.join(" ");
+}
+function readEnGroup(g){
+  var h=Math.floor(g/100),r=g%100,parts=[];
+  if(h>0)parts.push(EN_ONES[h]+" hundred");
+  if(r>=20){
+    var s=EN_TENS[Math.floor(r/10)];
+    if(r%10)s+="-"+EN_ONES[r%10];
+    parts.push(s);
+  }else if(r>0)parts.push(EN_ONES[r]);
+  return parts.join(" ");
+}
+function intToEn(digits){
+  digits=digits.replace(/^0+(?=\d)/,"");
+  if(digits==="0")return "zero";
+  var groups=[];
+  while(digits.length>0){groups.unshift(digits.slice(-3));digits=digits.slice(0,-3);}
+  if(groups.length>EN_SCALES.length)throw new Error("too-big");
+  var parts=[];
+  for(var i=0;i<groups.length;i++){
+    var g=parseInt(groups[i],10);
+    if(g===0)continue;
+    var scale=EN_SCALES[groups.length-1-i];
+    parts.push(scale?readEnGroup(g)+" "+scale:readEnGroup(g));
+  }
+  return parts.join(" ");
+}
+/* Parse user input: accepts 1.500.000 / 1,500,000 / 1500000 / 99,5 / 99.5 / -42
+   Returns {negative, intDigits, fracDigits} or null. */
+function parseNumberInput(raw){
+  var s=String(raw).trim().replace(/\s+/g,"");
+  if(!s)return null;
+  var negative=false;
+  if(s[0]==="-"||s[0]==="+"){negative=s[0]==="-";s=s.slice(1);}
+  if(!/^[\d.,]+$/.test(s))return null;
+  var intPart=s,frac="";
+  var lastDot=s.lastIndexOf("."),lastComma=s.lastIndexOf(",");
+  var sep=Math.max(lastDot,lastComma);
+  if(sep>=0){
+    var after=s.slice(sep+1);
+    var before=s.slice(0,sep);
+    /* pure thousands grouping like 1.500.000 or 1,500,000 */
+    if(after.length===3&&/^\d{1,3}([.,]\d{3})*$/.test(s)){
+      intPart=s.replace(/[.,]/g,"");           /* pure thousands grouping */
+    }else{
+      intPart=before.replace(/[.,]/g,"");
+      frac=after;
+      if(!/^\d+$/.test(frac))return null;
+    }
+  }
+  if(!/^\d+$/.test(intPart))return null;
+  intPart=intPart.replace(/^0+(?=\d)/,"");
+  frac=frac.replace(/0+$/,"");
+  if(intPart.length>21)return {tooBig:true};
+  return {negative:negative,intDigits:intPart,fracDigits:frac};
+}
+function numberToWords(parsed,locale,money){
+  var intWords=locale==="vi"?intToVi(parsed.intDigits):intToEn(parsed.intDigits);
+  var out=intWords;
+  if(parsed.fracDigits){
+    var fracWords=parsed.fracDigits.split("").map(function(d){
+      return locale==="vi"?VI_ONES[+d]:EN_ONES[+d];
+    }).join(" ");
+    out+=(locale==="vi"?" phẩy ":" point ")+fracWords;
+  }
+  if(parsed.negative&&(parsed.intDigits!=="0"||parsed.fracDigits))
+    out=(locale==="vi"?"âm ":"negative ")+out;
+  if(money){
+    if(locale==="vi")out+=" đồng";
+    else out+=(parsed.intDigits==="1"&&!parsed.fracDigits)?" dollar":" dollars";
+  }
+  return out;
+}
+function groupDigits(digits,sep){
+  return digits.replace(/\B(?=(\d{3})+(?!\d))/g,sep);
+}
+
+/* ---------- UI ---------- */
+var lang="vi",current={vi:"",en:""};
+var T={
+  vi:{formatted:"Số đã định dạng",err:"Số chưa hợp lệ. Hãy nhập chữ số, có thể dùng dấu chấm/phẩy ngăn cách hàng nghìn, ví dụ 1.500.000.",
+      tooBig:"Số quá lớn — công cụ hỗ trợ tối đa tới hàng tỷ tỷ (21 chữ số).",
+      empty:"Nhập một số ở trên để xem cách đọc…",copied:"Đã sao chép ✓",copyFail:"Không sao chép được, hãy chọn và copy thủ công."},
+  en:{formatted:"Formatted number",err:"That number is not valid. Enter digits, optionally grouped with commas or dots, e.g. 1,500,000.",
+      tooBig:"Number too large — supported up to 21 digits (quintillions).",
+      empty:"Enter a number above to see it in words…",copied:"Copied ✓",copyFail:"Copy failed — please select and copy manually."}
+};
+function $(id){return document.getElementById(id);}
+function setLang(l){
+  lang=l;document.documentElement.lang=l;
+  $("btnVi").classList.toggle("on",l==="vi");
+  $("btnEn").classList.toggle("on",l==="en");
+  document.querySelectorAll("[data-vi]").forEach(function(el){el.textContent=el.getAttribute("data-"+l);});
+  document.querySelectorAll("[data-vi-ph]").forEach(function(el){el.placeholder=el.getAttribute("data-"+l+"-ph");});
+  try{localStorage.setItem("docso-lang",l);}catch(e){}
+  render();
+}
+function toast(msg){
+  var t=$("toast");t.textContent=msg;t.classList.add("show");
+  clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove("show");},2200);
+}
+function cap(s){return s?s[0].toUpperCase()+s.slice(1):s;}
+function render(){
+  var raw=$("num").value;
+  var err=$("errBox"),fmt=$("formatted");
+  err.classList.remove("show");fmt.innerHTML="";
+  current={vi:"",en:""};
+  if(!raw.trim()){
+    $("resultVi").textContent=T[lang].empty;$("resultVi").className="result-text empty";
+    $("resultEn").textContent=T[lang].empty;$("resultEn").className="result-text empty";
+    $("copyVi").disabled=$("copyEn").disabled=true;return;
+  }
+  var parsed=parseNumberInput(raw);
+  if(!parsed||parsed.tooBig){
+    err.textContent=parsed&&parsed.tooBig?T[lang].tooBig:T[lang].err;
+    err.classList.add("show");
+    $("resultVi").textContent="—";$("resultVi").className="result-text empty";
+    $("resultEn").textContent="—";$("resultEn").className="result-text empty";
+    $("copyVi").disabled=$("copyEn").disabled=true;return;
+  }
+  var sepVi=".",sepEn=",";
+  var fVi=(parsed.negative?"-":"")+groupDigits(parsed.intDigits,sepVi)+(parsed.fracDigits?","+parsed.fracDigits:"");
+  var fEn=(parsed.negative?"-":"")+groupDigits(parsed.intDigits,sepEn)+(parsed.fracDigits?"."+parsed.fracDigits:"");
+  fmt.innerHTML=T[lang].formatted+": <b>"+(lang==="vi"?fVi:fEn)+"</b>";
+  var money=$("money").checked,doCap=$("capitalize").checked;
+  current.vi=numberToWords(parsed,"vi",money);
+  current.en=numberToWords(parsed,"en",money);
+  if(doCap){current.vi=cap(current.vi);current.en=cap(current.en);}
+  $("resultVi").textContent=current.vi;$("resultVi").className="result-text";
+  $("resultEn").textContent=current.en;$("resultEn").className="result-text";
+  $("copyVi").disabled=$("copyEn").disabled=false;
+}
+function tryNum(v){$("num").value=v;render();$("num").focus();}
+function copyResult(locale){
+  var text=current[locale];if(!text)return;
+  function done(){toast(T[lang].copied);}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done,function(){toast(T[lang].copyFail);});
+  }else{
+    var ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);
+    ta.select();try{document.execCommand("copy");done();}catch(e){toast(T[lang].copyFail);}
+    ta.remove();
+  }
+}
+if(typeof document!=="undefined"&&document.getElementById("num")){
+  $("num").addEventListener("input",render);
+  var saved="vi";try{saved=localStorage.getItem("docso-lang")||"vi";}catch(e){}
+  setLang(saved==="en"?"en":"vi");
+}
+</script>
+</body>
+</html>
